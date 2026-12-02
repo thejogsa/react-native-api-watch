@@ -1,6 +1,6 @@
 # react-native-api-watch
 
-An in-app API monitor for React Native, with a floating button and inspector screen.
+An in-app API monitor for React Native, with a draggable floating button and inspector screen.
 
 Your app records each request and response through a small set of functions. The inspector shows them live, with sensitive values masked. It has zero native and zero JavaScript dependencies, so there is no linking and no pod install.
 
@@ -8,6 +8,7 @@ Your app records each request and response through a small set of functions. The
 
 - Works on iOS and Android, with no native code
 - Floating, draggable **API** button with total, pending and error counts
+- Drag the button to the bottom of the screen to remove it (it returns on the next app start)
 - Full-screen inspector with search (URL, method or status code) and ALL / ERROR / PENDING filters
 - View request and response headers and bodies for each call
 - Live updates while a call is pending
@@ -101,7 +102,7 @@ recordCachedApiCall({ method: 'GET', url, responseBody: cachedData });
 
 ### Display Requests and Responses
 
-Mount `<ApiWatch />` once near the root of your app. It shows the floating button and opens the inspector.
+Mount `<ApiWatch />` once near the root of your app. It shows the floating button and opens the inspector. Drag the button to the bottom of the screen to remove it.
 
 ```tsx
 import { ApiWatch } from 'react-native-api-watch';

@@ -1,7 +1,7 @@
 {
   "name": "react-native-api-watch",
-  "version": "0.2.0",
-  "description": "In-app API monitor for React Native: records requests and responses, with a floating button and inspector UI.",
+  "version": "0.3.0",
+  "description": "In-app API monitor for React Native: records requests and responses, with a draggable floating button (drag it to the bottom to remove it) and an inspector UI.",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
   "react-native": "src/index.ts",
