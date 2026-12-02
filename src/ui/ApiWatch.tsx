@@ -1,15 +1,15 @@
 import { useRef, useState } from 'react';
 import { Animated, PanResponder, StyleSheet, Text, View } from 'react-native';
-import { isNetworkLensEnabled } from '../core/store';
-import { NetworkLensPanel } from './NetworkLensPanel';
-import { useNetworkCalls } from './useNetworkCalls';
+import { isApiWatchEnabled } from '../core/store';
+import { ApiWatchPanel } from './ApiWatchPanel';
+import { useApiCalls } from './useApiCalls';
 
 /**
  * Draggable floating button with call/pending/error badges. Tap to open the inspector.
  * Mount once near the root of your app. Renders null when the lens is disabled.
  */
-export function NetworkLens() {
-  const calls = useNetworkCalls();
+export function ApiWatch() {
+  const calls = useApiCalls();
   const [open, setOpen] = useState(false);
   const pan = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
 
@@ -30,7 +30,7 @@ export function NetworkLens() {
     }),
   ).current;
 
-  if (!isNetworkLensEnabled()) return null;
+  if (!isApiWatchEnabled()) return null;
 
   const pending = calls.filter((c) => c.status === 'pending').length;
   const errors = calls.filter((c) => c.status === 'error').length;
@@ -56,7 +56,7 @@ export function NetworkLens() {
           ) : null}
         </View>
       </Animated.View>
-      <NetworkLensPanel visible={open} onClose={() => setOpen(false)} />
+      <ApiWatchPanel visible={open} onClose={() => setOpen(false)} />
     </>
   );
 }

@@ -2,7 +2,7 @@ import { buildRedactSet, sanitize } from './redact';
 import {
   ApiCall,
   CompleteCallOptions,
-  NetworkLensConfig,
+  ApiWatchConfig,
   StartCallInput,
 } from './types';
 
@@ -25,7 +25,7 @@ let calls: ApiCall[] = [];
 const listeners: Array<(c: ApiCall[]) => void> = [];
 let counter = 0;
 
-export function configureNetworkLens(config: NetworkLensConfig = {}): void {
+export function configureApiWatch(config: ApiWatchConfig = {}): void {
   if (config.enabled !== undefined) enabled = config.enabled;
   if (config.maxRecords !== undefined) maxRecords = Math.max(1, config.maxRecords);
   if (config.maxBodyChars !== undefined) maxBodyChars = Math.max(100, config.maxBodyChars);
@@ -38,7 +38,7 @@ export function configureNetworkLens(config: NetworkLensConfig = {}): void {
   }
 }
 
-export function isNetworkLensEnabled(): boolean {
+export function isApiWatchEnabled(): boolean {
   return enabled;
 }
 
@@ -225,7 +225,7 @@ export function clearApiCalls(): void {
 }
 
 /** Test helper: restores defaults and clears records. */
-export function resetNetworkLens(): void {
+export function resetApiWatch(): void {
   enabled = typeof __DEV__ !== 'undefined' ? !!__DEV__ : false;
   maxRecords = DEFAULTS.maxRecords;
   maxBodyChars = DEFAULTS.maxBodyChars;

@@ -52,12 +52,12 @@ npm install --save react-native-api-watch
 
 ### Configure
 
-Call `configureNetworkLens` once in your app's entry point, before the first request.
+Call `configureApiWatch` once in your app's entry point, before the first request.
 
 ```ts
-import { configureNetworkLens } from 'react-native-api-watch';
+import { configureApiWatch } from 'react-native-api-watch';
 
-configureNetworkLens({
+configureApiWatch({
   enabled: true, // default: __DEV__
 });
 ```
@@ -101,16 +101,16 @@ recordCachedApiCall({ method: 'GET', url, responseBody: cachedData });
 
 ### Display Requests and Responses
 
-Mount `<NetworkLens />` once near the root of your app. It shows the floating button and opens the inspector.
+Mount `<ApiWatch />` once near the root of your app. It shows the floating button and opens the inspector.
 
 ```tsx
-import { NetworkLens } from 'react-native-api-watch';
+import { ApiWatch } from 'react-native-api-watch';
 
 export default function App() {
   return (
     <>
       <MyApp />
-      <NetworkLens />
+      <ApiWatch />
     </>
   );
 }
@@ -119,14 +119,14 @@ export default function App() {
 To open the inspector from your own button instead, render the panel directly:
 
 ```tsx
-import { NetworkLensPanel } from 'react-native-api-watch';
+import { ApiWatchPanel } from 'react-native-api-watch';
 
-<NetworkLensPanel visible={open} onClose={() => setOpen(false)} />
+<ApiWatchPanel visible={open} onClose={() => setOpen(false)} />
 ```
 
 ### Configuration options
 
-All options are passed to `configureNetworkLens`.
+All options are passed to `configureApiWatch`.
 
 | Option | Default | Description |
 |---|---|---|
@@ -142,7 +142,7 @@ All options are passed to `configureNetworkLens`.
 ```ts
 import Config from 'react-native-config';
 
-configureNetworkLens({ enabled: Config.API_MONITOR_ENABLED === 'true' });
+configureApiWatch({ enabled: Config.API_MONITOR_ENABLED === 'true' });
 ```
 
 The package can be used in release builds behind a flag, for example in QA builds. Masked keys stay hidden, but decrypted bodies are visible to anyone who opens the inspector, so keep it off in store builds.
@@ -156,7 +156,7 @@ These keys are replaced with `[REDACTED]` at any depth, in headers and bodies. M
 Add your own with `redactKeys`:
 
 ```ts
-configureNetworkLens({ redactKeys: ['mpin', 'strapiauth'] });
+configureApiWatch({ redactKeys: ['mpin', 'strapiauth'] });
 ```
 
 JSON strings are parsed before masking, and circular references become `[Circular]`. Stored records are snapshots, so later changes to your objects do not affect them.
@@ -168,13 +168,13 @@ The package has no clipboard dependency. Pass the function you already use and t
 ```ts
 import Clipboard from '@react-native-clipboard/clipboard';
 
-configureNetworkLens({ copyToClipboard: (text) => Clipboard.setString(text) });
+configureApiWatch({ copyToClipboard: (text) => Clipboard.setString(text) });
 ```
 
 #### Custom error rule
 
 ```ts
-configureNetworkLens({
+configureApiWatch({
   isErrorResponse: (body: any) => body?.status === 'FAILED',
 });
 ```
@@ -187,10 +187,10 @@ import {
   subscribeApiCalls,
   clearApiCalls,
   buildCurl,
-  useNetworkCalls,
+  useApiCalls,
 } from 'react-native-api-watch';
 
-const calls = useNetworkCalls();        // hook: live list, newest first
+const calls = useApiCalls();        // hook: live list, newest first
 const unsubscribe = subscribeApiCalls((calls) => {});
 const curl = buildCurl(getApiCalls()[0]);
 clearApiCalls();
@@ -200,7 +200,7 @@ clearApiCalls();
 
 | Export | Purpose |
 |---|---|
-| `configureNetworkLens(options)` | Set options. Call once at startup. |
+| `configureApiWatch(options)` | Set options. Call once at startup. |
 | `startApiCall(input)` | Record a pending call. Returns an id, or `undefined` when disabled. |
 | `completeApiCall(id, responseBody, { statusCode, responseHeaders })` | Finish a call. |
 | `failApiCall(id, error, fallback?)` | Mark a call failed. With `fallback`, records it even without an id. |
@@ -208,12 +208,12 @@ clearApiCalls();
 | `recordCachedApiCall(input)` | Record a call served from a cache. |
 | `getApiCalls()` / `subscribeApiCalls(fn)` / `clearApiCalls()` | Read and manage the store. |
 | `buildCurl(call)` | cURL command for a recorded call. |
-| `isNetworkLensEnabled()` | Current value of the `enabled` flag. |
-| `<NetworkLens />` | Floating button plus inspector. |
-| `<NetworkLensPanel visible onClose />` | Inspector only. |
-| `useNetworkCalls()` | Hook returning the live list. |
+| `isApiWatchEnabled()` | Current value of the `enabled` flag. |
+| `<ApiWatch />` | Floating button plus inspector. |
+| `<ApiWatchPanel visible onClose />` | Inspector only. |
+| `useApiCalls()` | Hook returning the live list. |
 
-Types: `ApiCall`, `ApiCallStatus`, `StartCallInput`, `CompleteCallOptions`, `NetworkLensConfig`.
+Types: `ApiCall`, `ApiCallStatus`, `StartCallInput`, `CompleteCallOptions`, `ApiWatchConfig`.
 
 ## Example App
 

@@ -1,6 +1,6 @@
 export {
-  configureNetworkLens,
-  isNetworkLensEnabled,
+  configureApiWatch,
+  isApiWatchEnabled,
   startApiCall,
   completeApiCall,
   failApiCall,
@@ -15,11 +15,11 @@ export type {
   ApiCall,
   ApiCallStatus,
   CompleteCallOptions,
-  NetworkLensConfig,
+  ApiWatchConfig,
   StartCallInput,
 } from './core/types';
 
-export { NetworkLens } from './ui/NetworkLens';
-export { NetworkLensPanel } from './ui/NetworkLensPanel';
-export type { NetworkLensPanelProps } from './ui/NetworkLensPanel';
-export { useNetworkCalls } from './ui/useNetworkCalls';
+export { ApiWatch } from './ui/ApiWatch';
+export { ApiWatchPanel } from './ui/ApiWatchPanel';
+export type { ApiWatchPanelProps } from './ui/ApiWatchPanel';
+export { useApiCalls } from './ui/useApiCalls';

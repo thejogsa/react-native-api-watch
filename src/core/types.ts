@@ -33,7 +33,7 @@ export interface CompleteCallOptions {
   responseHeaders?: Headers;
 }
 
-export interface NetworkLensConfig {
+export interface ApiWatchConfig {
   /** Master switch. Defaults to `__DEV__`. When false, nothing is recorded and the UI renders null. */
   enabled?: boolean;
   /** Max records kept in memory. Default 200. */

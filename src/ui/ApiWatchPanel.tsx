@@ -14,9 +14,9 @@ import {
   View,
 } from 'react-native';
 import { buildCurl } from '../core/curl';
-import { clearApiCalls, getCopyToClipboard, isNetworkLensEnabled } from '../core/store';
+import { clearApiCalls, getCopyToClipboard, isApiWatchEnabled } from '../core/store';
 import { ApiCall } from '../core/types';
-import { useNetworkCalls } from './useNetworkCalls';
+import { useApiCalls } from './useApiCalls';
 
 type Filter = 'ALL' | 'ERROR' | 'PENDING';
 const FILTERS: Filter[] = ['ALL', 'ERROR', 'PENDING'];
@@ -114,14 +114,14 @@ function Detail({ call, onBack }: { call: ApiCall; onBack: () => void }) {
   );
 }
 
-export interface NetworkLensPanelProps {
+export interface ApiWatchPanelProps {
   visible: boolean;
   onClose: () => void;
 }
 
-/** Full-screen inspector. Render it yourself, or use <NetworkLens /> which adds a floating button. */
-export function NetworkLensPanel({ visible, onClose }: NetworkLensPanelProps) {
-  const calls = useNetworkCalls();
+/** Full-screen inspector. Render it yourself, or use <ApiWatch /> which adds a floating button. */
+export function ApiWatchPanel({ visible, onClose }: ApiWatchPanelProps) {
+  const calls = useApiCalls();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('ALL');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -140,7 +140,7 @@ export function NetworkLensPanel({ visible, onClose }: NetworkLensPanelProps) {
     });
   }, [calls, query, filter]);
 
-  if (!isNetworkLensEnabled()) return null;
+  if (!isApiWatchEnabled()) return null;
   const selected = selectedId ? calls.find((c) => c.id === selectedId) : undefined;
 
   return (
@@ -156,7 +156,7 @@ export function NetworkLensPanel({ visible, onClose }: NetworkLensPanelProps) {
         ) : (
           <View style={styles.flex}>
             <View style={styles.bar}>
-              <Text style={styles.title}>Network Lens ({calls.length})</Text>
+              <Text style={styles.title}>API Watch ({calls.length})</Text>
               <View style={styles.row}>
                 <Pressable onPress={clearApiCalls} hitSlop={8}>
                   <Text style={styles.link}>Clear</Text>

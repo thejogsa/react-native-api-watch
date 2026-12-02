@@ -1,16 +1,16 @@
 import {
-  clearApiCalls, completeApiCall, configureNetworkLens, failApiCall, getApiCalls,
-  recordApiCall, recordCachedApiCall, resetNetworkLens, startApiCall, subscribeApiCalls,
+  clearApiCalls, completeApiCall, configureApiWatch, failApiCall, getApiCalls,
+  recordApiCall, recordCachedApiCall, resetApiWatch, startApiCall, subscribeApiCalls,
 } from '../src/core/store';
 import { buildCurl } from '../src/core/curl';
 
 beforeEach(() => {
-  resetNetworkLens();
-  configureNetworkLens({ enabled: true });
+  resetApiWatch();
+  configureApiWatch({ enabled: true });
 });
 
 test('does nothing when disabled', () => {
-  configureNetworkLens({ enabled: false });
+  configureApiWatch({ enabled: false });
   expect(startApiCall({ url: 'http://x' })).toBeUndefined();
   recordCachedApiCall({ url: 'http://x' });
   expect(getApiCalls()).toHaveLength(0);
@@ -35,7 +35,7 @@ test('HTTP >= 400 and body.error count as errors', () => {
 });
 
 test('custom isErrorResponse', () => {
-  configureNetworkLens({ isErrorResponse: (b: any) => b && b.code !== 0 });
+  configureApiWatch({ isErrorResponse: (b: any) => b && b.code !== 0 });
   completeApiCall(startApiCall({ url: 'a' }), { code: 5 }, { statusCode: 200 });
   expect(getApiCalls()[0].status).toBe('error');
 });
@@ -62,19 +62,19 @@ test('redacts sensitive keys at any depth, in JSON strings, and handles circular
 });
 
 test('custom redactKeys are added to defaults', () => {
-  configureNetworkLens({ redactKeys: ['mpin'] });
+  configureApiWatch({ redactKeys: ['mpin'] });
   startApiCall({ url: 'a', requestBody: { mpin: '1', otp: '2', ok: 3 } });
   expect(getApiCalls()[0].requestBody).toEqual({ mpin: '[REDACTED]', otp: '[REDACTED]', ok: 3 });
 });
 
 test('keeps at most maxRecords, newest first', () => {
-  configureNetworkLens({ maxRecords: 3 });
+  configureApiWatch({ maxRecords: 3 });
   for (let i = 0; i < 5; i++) startApiCall({ url: 'u' + i });
   expect(getApiCalls().map((c) => c.url)).toEqual(['u4', 'u3', 'u2']);
 });
 
 test('truncates large bodies', () => {
-  configureNetworkLens({ maxBodyChars: 100 });
+  configureApiWatch({ maxBodyChars: 100 });
   recordApiCall({ url: 'a', responseBody: { big: 'x'.repeat(500) }, statusCode: 200 });
   const body = getApiCalls()[0].responseBody as string;
   expect(typeof body).toBe('string');

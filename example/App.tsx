@@ -1,10 +1,10 @@
 import Clipboard from '@react-native-clipboard/clipboard';
 import { useState } from 'react';
 import { Button, Platform, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text } from 'react-native';
-import { NetworkLens, configureNetworkLens } from 'react-native-api-watch';
+import { ApiWatch, configureApiWatch } from 'react-native-api-watch';
 import { createPost, getMissing, getPosts } from './src/api/dummyApis';
 
-configureNetworkLens({
+configureApiWatch({
   enabled: true, // e.g. Config.API_MONITOR_ENABLED === 'true'
   copyToClipboard: (text) => Clipboard.setString(text),
 });
@@ -26,13 +26,13 @@ export default function App() {
     <SafeAreaView style={styles.root}>
       <StatusBar barStyle="dark-content" />
       <ScrollView contentContainerStyle={styles.pad}>
-        <Text style={styles.title}>Network Lens example</Text>
+        <Text style={styles.title}>API Watch example</Text>
         <Button title="GET /posts" onPress={run('GET /posts', getPosts)} />
         <Button title="POST /posts" onPress={run('POST /posts', createPost)} />
         <Button title="GET /posts/99999 (404)" onPress={run('GET 404', getMissing)} />
         <Text style={styles.result}>{result}</Text>
       </ScrollView>
-      <NetworkLens />
+      <ApiWatch />
     </SafeAreaView>
   );
 }
