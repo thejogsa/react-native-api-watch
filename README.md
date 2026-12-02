@@ -116,6 +116,10 @@ export default function App() {
 }
 ```
 
+#### Remove the floating button
+
+Drag the **API** button toward the bottom of the screen. A round remove target appears, and it turns red when the button is over it. Release the button there to delete it. The button comes back the next time the app starts. A plain tap still opens the inspector.
+
 To open the inspector from your own button instead, render the panel directly:
 
 ```tsx
