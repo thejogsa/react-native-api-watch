@@ -40,7 +40,7 @@
     "ts-jest": "^29.1.2",
     "typescript": "^5.4.0"
   },
-  "author": "Jogendra Singh <thejogsa@gmail.com>",
+  "author": "thejogsa",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/thejogsa/react-native-api-watch.git"
@@ -48,5 +48,8 @@
   "homepage": "https://github.com/thejogsa/react-native-api-watch#readme",
   "bugs": {
     "url": "https://github.com/thejogsa/react-native-api-watch/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

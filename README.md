@@ -32,8 +32,8 @@ Your app records each request and response through a small set of functions. The
 ### Android
 
 <p float="left" align="center">
-  <img src="docs/images/android-list.png" width="300" />
-  <img src="docs/images/android-details.png" width="300" />
+  <img src="https://raw.githubusercontent.com/thejogsa/react-native-api-watch/main/docs/images/android-list.png" width="300" />
+  <img src="https://raw.githubusercontent.com/thejogsa/react-native-api-watch/main/docs/images/android-details.png" width="300" />
 </p>
 
 ## Setup
