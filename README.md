@@ -1,0 +1,255 @@
+# react-native-api-watch
+
+An in-app API monitor for React Native, with a floating button and inspector screen.
+
+Your app records each request and response through a small set of functions. The inspector shows them live, with sensitive values masked. It has zero native and zero JavaScript dependencies, so there is no linking and no pod install.
+
+## Features
+
+- Works on iOS and Android, with no native code
+- Floating, draggable **API** button with total, pending and error counts
+- Full-screen inspector with search (URL, method or status code) and ALL / ERROR / PENDING filters
+- View request and response headers and bodies for each call
+- Live updates while a call is pending
+- Copy headers, bodies or the full call, and share it
+- Share a cURL representation of the request
+- Works with any HTTP client (fetch, axios, XMLHttpRequest, or your own service layer)
+- Records plaintext request bodies and decrypted responses if you record them at the service layer
+- Masks sensitive keys (`authorization`, `password`, `token`, ...) at any depth, in headers and bodies, including cURL and Share output
+- Records calls served from a cache
+- Built-in TypeScript definitions
+- Can be turned off with one flag: every function becomes a no-op and the UI renders nothing
+
+## Requirements
+
+| | Version |
+|---|---|
+| React Native | 0.80 or later |
+| React | 19.1 or later |
+
+## Screenshots
+
+### Android
+
+<p float="left" align="center">
+  <img src="docs/images/android-list.png" width="300" />
+  <img src="docs/images/android-details.png" width="300" />
+</p>
+
+## Setup
+
+### Install
+
+```bash
+yarn add react-native-api-watch
+```
+
+or
+
+```bash
+npm install --save react-native-api-watch
+```
+
+### Configure
+
+Call `configureNetworkLens` once in your app's entry point, before the first request.
+
+```ts
+import { configureNetworkLens } from 'react-native-api-watch';
+
+configureNetworkLens({
+  enabled: true, // default: __DEV__
+});
+```
+
+### Record Requests and Responses
+
+The package does not patch `fetch` or XMLHttpRequest. You record calls where you make them, which lets you log plaintext bodies even when your payload is encrypted on the wire.
+
+```ts
+import {
+  startApiCall,
+  completeApiCall,
+  failApiCall,
+} from 'react-native-api-watch';
+
+async function postLogin(url: string, body: object) {
+  const headers = { 'Content-Type': 'application/json' };
+  const id = startApiCall({ method: 'POST', url, requestHeaders: headers, requestBody: body });
+  try {
+    const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
+    const data = await res.json();
+    completeApiCall(id, data, { statusCode: res.status });
+    return data;
+  } catch (e) {
+    failApiCall(id, e, { method: 'POST', url }); // fallback records it even if `id` is undefined
+    throw e;
+  }
+}
+```
+
+A call becomes an error when the HTTP status is 400 or higher, or when `isErrorResponse(body)` returns true. `failApiCall` leaves a call alone if it has already been completed.
+
+For a call that has already finished, or one served from a cache:
+
+```ts
+import { recordApiCall, recordCachedApiCall } from 'react-native-api-watch';
+
+recordApiCall({ method: 'GET', url, statusCode: 200, responseBody: data, durationMs: 120 });
+recordCachedApiCall({ method: 'GET', url, responseBody: cachedData });
+```
+
+### Display Requests and Responses
+
+Mount `<NetworkLens />` once near the root of your app. It shows the floating button and opens the inspector.
+
+```tsx
+import { NetworkLens } from 'react-native-api-watch';
+
+export default function App() {
+  return (
+    <>
+      <MyApp />
+      <NetworkLens />
+    </>
+  );
+}
+```
+
+To open the inspector from your own button instead, render the panel directly:
+
+```tsx
+import { NetworkLensPanel } from 'react-native-api-watch';
+
+<NetworkLensPanel visible={open} onClose={() => setOpen(false)} />
+```
+
+### Configuration options
+
+All options are passed to `configureNetworkLens`.
+
+| Option | Default | Description |
+|---|---|---|
+| `enabled` | `__DEV__` | Master switch. When `false`, nothing is recorded and the UI renders `null`. |
+| `maxRecords` | `200` | Number of calls kept in memory. The oldest are dropped first. |
+| `maxBodyChars` | `50000` | Bodies longer than this are truncated. |
+| `redactKeys` | `[]` | Extra keys to mask, added to the defaults. |
+| `isErrorResponse` | body has a truthy `error` | Decide that a response is an error even when the HTTP status is 2xx. |
+| `copyToClipboard` | none | Enables the Copy buttons. See below. |
+
+#### Enable with an environment flag
+
+```ts
+import Config from 'react-native-config';
+
+configureNetworkLens({ enabled: Config.API_MONITOR_ENABLED === 'true' });
+```
+
+The package can be used in release builds behind a flag, for example in QA builds. Masked keys stay hidden, but decrypted bodies are visible to anyone who opens the inspector, so keep it off in store builds.
+
+#### Masking
+
+These keys are replaced with `[REDACTED]` at any depth, in headers and bodies. Matching ignores case, `-` and `_`:
+
+`authorization`, `proxy-authorization`, `auth`, `cookie`, `set-cookie`, `password`, `pass`, `pin`, `otp`, `cvv`, `secret`, `client_secret`, `token`, `access_token`, `refresh_token`, `id_token`, `api_key`, `x-api-key`
+
+Add your own with `redactKeys`:
+
+```ts
+configureNetworkLens({ redactKeys: ['mpin', 'strapiauth'] });
+```
+
+JSON strings are parsed before masking, and circular references become `[Circular]`. Stored records are snapshots, so later changes to your objects do not affect them.
+
+#### Copy to clipboard
+
+The package has no clipboard dependency. Pass the function you already use and the Copy and Copy cURL buttons appear. Without it, they are hidden and Share still works.
+
+```ts
+import Clipboard from '@react-native-clipboard/clipboard';
+
+configureNetworkLens({ copyToClipboard: (text) => Clipboard.setString(text) });
+```
+
+#### Custom error rule
+
+```ts
+configureNetworkLens({
+  isErrorResponse: (body: any) => body?.status === 'FAILED',
+});
+```
+
+### Read the recorded calls
+
+```ts
+import {
+  getApiCalls,
+  subscribeApiCalls,
+  clearApiCalls,
+  buildCurl,
+  useNetworkCalls,
+} from 'react-native-api-watch';
+
+const calls = useNetworkCalls();        // hook: live list, newest first
+const unsubscribe = subscribeApiCalls((calls) => {});
+const curl = buildCurl(getApiCalls()[0]);
+clearApiCalls();
+```
+
+## API reference
+
+| Export | Purpose |
+|---|---|
+| `configureNetworkLens(options)` | Set options. Call once at startup. |
+| `startApiCall(input)` | Record a pending call. Returns an id, or `undefined` when disabled. |
+| `completeApiCall(id, responseBody, { statusCode, responseHeaders })` | Finish a call. |
+| `failApiCall(id, error, fallback?)` | Mark a call failed. With `fallback`, records it even without an id. |
+| `recordApiCall(input)` | Record a finished call in one step. |
+| `recordCachedApiCall(input)` | Record a call served from a cache. |
+| `getApiCalls()` / `subscribeApiCalls(fn)` / `clearApiCalls()` | Read and manage the store. |
+| `buildCurl(call)` | cURL command for a recorded call. |
+| `isNetworkLensEnabled()` | Current value of the `enabled` flag. |
+| `<NetworkLens />` | Floating button plus inspector. |
+| `<NetworkLensPanel visible onClose />` | Inspector only. |
+| `useNetworkCalls()` | Hook returning the live list. |
+
+Types: `ApiCall`, `ApiCallStatus`, `StartCallInput`, `CompleteCallOptions`, `NetworkLensConfig`.
+
+## Example App
+
+The `example` folder is a React Native 0.80 app that makes a few dummy API calls through `example/src/api/apiClient.ts`. Metro loads the package from `../src`, so edits show up without republishing.
+
+```sh
+npm install
+cd example
+npm install
+cd ios && bundle exec pod install && cd ..   # iOS only
+npm start
+npm run android   # or npm run ios
+```
+
+If another Metro server already uses port 8081, start this one on a different port:
+
+```sh
+npx react-native start --port 8082
+npx react-native run-android --no-packager --port 8082
+```
+
+## Why
+
+Network requests can be debugged with desktop tools, but those need a debug build and a connected machine. Many apps also encrypt their payloads, so proxy tools show only ciphertext.
+
+This library records calls at the point where your app still has the plaintext request and the decrypted response. The inspector lives inside the app, so QA testers can read a failing call and share it with developers without any tooling.
+
+## Contributing
+
+```sh
+npm install
+npm test          # unit tests for the store, masking and cURL builder
+npm run typecheck
+npm run build     # compiles src to lib
+```
+
+## License
+
+MIT

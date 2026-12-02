@@ -1,0 +1,52 @@
+{
+  "name": "react-native-api-watch",
+  "version": "0.1.0",
+  "description": "In-app API monitor for React Native: records requests and responses, with a floating button and inspector UI.",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "react-native": "src/index.ts",
+  "source": "src/index.ts",
+  "files": [
+    "src",
+    "lib",
+    "!**/__tests__"
+  ],
+  "sideEffects": false,
+  "license": "MIT",
+  "keywords": [
+    "react-native",
+    "api",
+    "network",
+    "monitor",
+    "debug",
+    "inspector"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "jest",
+    "prepare": "npm run build"
+  },
+  "peerDependencies": {
+    "react": ">=19.1.0",
+    "react-native": ">=0.80.0"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.12",
+    "@types/react": "^19.1.0",
+    "jest": "^29.7.0",
+    "react": "19.1.0",
+    "react-native": "0.80.2",
+    "ts-jest": "^29.1.2",
+    "typescript": "^5.4.0"
+  },
+  "author": "Jogendra Singh <thejogsa@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thejogsa/react-native-api-watch.git"
+  },
+  "homepage": "https://github.com/thejogsa/react-native-api-watch#readme",
+  "bugs": {
+    "url": "https://github.com/thejogsa/react-native-api-watch/issues"
+  }
+}
