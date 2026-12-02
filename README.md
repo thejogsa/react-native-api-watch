@@ -37,6 +37,12 @@ Your app records each request and response through a small set of functions. The
   <img src="https://raw.githubusercontent.com/thejogsa/react-native-api-watch/main/docs/images/android-details.png" width="300" />
 </p>
 
+Drag the floating button to the bottom to remove it:
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/thejogsa/react-native-api-watch/main/docs/images/android-draggable.gif" width="300" />
+</p>
+
 ## Setup
 
 ### Install
@@ -120,6 +126,10 @@ export default function App() {
 #### Remove the floating button
 
 Drag the **API** button toward the bottom of the screen. A round remove target appears, and it turns red when the button is over it. Release the button there to delete it. The button comes back the next time the app starts. A plain tap still opens the inspector.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/thejogsa/react-native-api-watch/main/docs/images/android-draggable.gif" width="300" />
+</p>
 
 To open the inspector from your own button instead, render the panel directly:
 
