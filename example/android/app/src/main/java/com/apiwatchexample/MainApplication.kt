@@ -1,4 +1,4 @@
-package com.networklensexample
+package com.apiwatchexample
 
 import android.app.Application
 import com.facebook.react.PackageList
